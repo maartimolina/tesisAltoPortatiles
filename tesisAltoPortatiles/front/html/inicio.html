@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inicio – Alto Portátiles</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/panel.css" />
+    <link rel="icon" type="image/png" href="../recursos/imagenes/logo.png" />
+
+    <!-- FullCalendar -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+</head>
+
+<body class="dashboard-body">
+
+    <!-- ========================================================= -->
+    <!-- MODAL GESTIONAR UNIDADES -->
+    <!-- ========================================================= -->
+    <div class="modal-overlay hidden" id="modalGestionUnidades">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>GESTIONAR UNIDADES</h2>
+            </div>
+
+            <div class="modal-body">
+                <form class="form-vertical" id="formGestionUnidades">
+
+                    <label>Tipo</label> <div class="select-with-plus">
+                        <select id="tipoUnidad" class="input"></select>
+                        <button type="button" class="btn-plus" id="btnAbrirNuevoTipoUnidad" style="z-index: 50; position: relative;">+</button>
+                    </div>
+
+                    <label>Cantidad
+                        <input id="cantidadUnidad" type="number" class="input" placeholder="Cantidad" />
+                    </label>
+
+                    <label>Estado
+                        <select id="estadoUnidad" class="input">
+                            <option>Disponible</option>
+                            <option>Alquilada</option>
+                            <option>En servicio</option>
+                        </select>
+                    </label>
+
+                    <label>Precio
+                        <input id="precioUnidad" type="number" step="0.01" class="input" placeholder="0.00" />
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn primary">Guardar</button>
+                        <button type="button" class="btn outline" id="btnCerrarGestionUnidades">Cancelar</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL NUEVO TIPO DE UNIDAD -->
+    <!-- ========================================================= -->
+    <div class="modal-overlay hidden" id="modalNuevoTipoUnidad">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h2>REGISTRAR NUEVO TIPO DE UNIDAD</h2>
+            </div>
+
+            <div class="modal-body">
+                <form id="formNuevoTipoUnidad" class="form-vertical">
+                    <label>Nombre
+                        <input id="nombreNuevoTipoUnidad" type="text" class="input" placeholder="Ej: Baño ecológico" />
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn primary">Guardar</button>
+                        <button type="button" id="btnCerrarNuevoTipoUnidad" class="btn outline">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL ACCIONES UNIDAD  -->
+    <!-- ========================================================= -->
+    <div class="modal-overlay hidden" id="modalAccionesUnidad">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>ACCIONES DE UNIDAD</h2>
+            </div>
+            <div class="modal-body">
+                <h3 id="lblNombreUnidad" style="text-align:center; margin-bottom:15px; color:var(--rojo);"></h3>
+                <input type="hidden" id="idTipoAccion" />
+
+                <!-- 1. Actualizar Precio -->
+                <div style="background:#f9f9f9; padding:10px; border-radius:8px; margin-bottom:15px; border:1px solid #eee;">
+                    <label style="font-weight:600; font-size:13px;">Precio Base</label>
+                    <div class="input-with-plus" style="margin-top:5px;">
+                        <input id="editPrecio" type="number" step="0.01" class="input" placeholder="0.00" />
+                        <button type="button" id="btnGuardarPrecio" class="btn primary" style="width:auto; padding:0 15px;">Actualizar</button>
+                    </div>
+                </div>
+
+                <!-- 2. Gestionar Stock -->
+                <form id="formAccionesStock" class="form-vertical">
+                    <label>Acción de Stock
+                        <select id="accionStock" class="input">
+                            <option value="mover">Cambiar estado</option>
+                            <option value="baja">Eliminar</option>
+                        </select>
+                    </label>
+
+                    <div id="bloqueMover">
+                        <label>Desde (Origen)
+                            <select id="stockOrigen" class="input">
+                                <option>Disponible</option>
+                                <option>Alquilada</option>
+                                <option>En servicio</option>
+                            </select>
+                        </label>
+                        <label>Hasta (Destino)
+                            <select id="stockDestino" class="input">
+                                <option>Disponible</option>
+                                <option>Alquilada</option>
+                                <option>En servicio</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div id="bloqueEliminar" class="hidden">
+                        <label>Eliminar de (Estado)
+                            <select id="stockEliminar" class="input">
+                                <option>Disponible</option>
+                                <option>Alquilada</option>
+                                <option>En servicio</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <label>Cantidad
+                        <input id="stockCantidad" type="number" min="1" class="input" placeholder="Cantidad" />
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn primary">Aplicar Cambio</button>
+                        <button type="button" id="btnCerrarAcciones" class="btn outline">Cerrar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL NUEVO RECORDATORIO -->
+    <!-- ========================================================= -->
+    <div id="modalRecordatorio" class="modal-overlay hidden">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h2>Nuevo Recordatorio</h2>
+            </div>
+            <div class="modal-body">
+                <form id="formRecordatorio" class="form-vertical">
+                    <label>Fecha
+                        <input id="fechaRecordatorio" type="date" class="input" required />
+                    </label>
+                    <label>Detalle
+                        <input id="textoRecordatorio" type="text" class="input" placeholder="Ej: Llamar a proveedor..." required />
+                    </label>
+                    <div class="form-actions">
+                        <button type="submit" class="btn primary">Guardar</button>
+                        <button type="button" id="btnCerrarRecordatorio" class="btn outline">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL CALENDARIO  -->
+    <!-- ========================================================= -->
+    <div class="modal-overlay hidden" id="modalCalendarioGrande">
+        <div class="modal" style="width:95%; height:90vh; max-width:1200px; display:flex; flex-direction:column;">
+            <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center;">
+                <h2>CALENDARIO OPERATIVO</h2>
+                <button type="button" id="btnCerrarCalendario" style="background:none; border:none; color:white; font-size:24px; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body" style="flex:1; padding:10px; overflow:hidden;">
+                <div id="calendar" style="height:100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PANEL -->
+    <!-- ========================================================= -->
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="../recursos/imagenes/AltoPortatiles.png" alt="Alto Portátiles" class="brand-logo">
+            </div>
+            <div id="whoami" class="whoami" style="text-align:center; padding:6px 0; opacity:.8;"></div>
+
+            <nav class="side-nav">
+                <a class="item active" href="./inicio.html" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/inicio.svg" class="icon-svg" alt=""><span>Inicio</span>
+                </a>
+
+                <a class="item" href="./gestion.html" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/gestion.svg" class="icon-svg" alt=""><span>Gestión</span>
+                </a>
+
+                <a class="item" href="./logistica.html" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/logistica.svg" class="icon-svg" alt=""><span>Logística</span>
+                </a>
+
+                <a class="item" href="./tareasAdm.html" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/tareas.svg" class="icon-svg" alt=""><span>Tareas</span>
+                </a>
+
+                <a class="item" href="./reportes.html" data-roles="Administrador">
+                    <img src="../recursos/iconos/reportes.svg" class="icon-svg" alt=""><span>Reportes</span>
+                </a>
+
+                <a class="item" href="./stock.html" data-roles="Administrador">
+                    <img src="../recursos/iconos/stock.svg" class="icon-svg" alt=""><span>Stock</span>
+                </a>
+
+                <a class="item" href="./usuarios.html" data-roles="Administrador">
+                    <img src="../recursos/iconos/usuarios.svg" class="icon-svg" alt=""><span>Usuarios</span>
+                </a>
+            </nav>
+
+            <nav class="side-nav logout">
+                <a class="item logout-item" href="#" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/logout.svg" class="icon-svg" alt=""><span>Logout</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <!-- CONTENIDO -->
+        <main class="content">
+
+            <div class="toolbar">
+                <div class="select-wrap">
+                    <select id="filtroTipo">
+                        <option value="todos">Todos</option>
+                        <option value="banios">Baños</option>
+                        <option value="cabinas">Cabinas de seguridad</option>
+                    </select>
+                </div>
+
+                <button class="btn primary" id="btnGestionUnidades">Gestionar unidades</button>
+            </div>
+
+            <!-- TABLA UNIDADES -->
+            <section class="card">
+                <table class="tabla tabla-inicio">
+                    <thead>
+                        <tr>
+                            <th>Unidad</th>
+                            <th>Disponibles</th>
+                            <th>Alquiladas</th>
+                            <th>En servicio</th>
+                            <th>Precio</th>
+                            <th style="width:100px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyUnidades"></tbody>
+                </table>
+            </section>
+
+            <!-- RECORDATORIOS -->
+            <section class="card">
+                <div class="card-header">
+                    <h3>Recordatorios</h3>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn primary" id="btnNuevoRecordatorio" title="Nuevo Recordatorio" style="font-size:20px; padding: 0 14px;">+</button>
+                        <button class="btn outline" id="btnCalendario">🗓️ Visualizar calendario</button>
+                    </div>
+                </div>
+
+                <ul class="reminders" id="listaRecordatorios"></ul>
+            </section>
+
+        </main>
+    </div>
+    
+    <div id="modalDetalleAlquiladas" class="modal-overlay hidden" style="z-index: 2100;">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 id="nombreUnidadDetalle">UNIDADES ALQUILADAS</h2>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;">
+                    Listado de alquileres vigentes a la fecha de hoy.
+                </p>
+                <div class="tabla-wrap" style="max-height: 350px; overflow-y: auto;">
+                    <table class="tabla-mini">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Ubicación</th>
+                                <th>Cant.</th>
+                                <th>Vence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyDetalleAlquiladas">
+                            </tbody>
+                    </table>
+                </div>
+                <div class="form-actions right" style="margin-top: 20px;">
+                    <button type="button" class="btn outline" onclick="document.getElementById('modalDetalleAlquiladas').classList.add('hidden')">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/inicio.js"></script>
+
+</body>
+</html>

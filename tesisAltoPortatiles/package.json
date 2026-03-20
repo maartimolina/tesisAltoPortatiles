@@ -1,0 +1,17 @@
+{
+  "name": "altos-portatiles",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon back/server.js",
+    "start": "node back/server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.90.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^4.22.1",
+    "jsonwebtoken": "^9.0.3",
+    "nodemon": "^3.1.10"
+  }
+}

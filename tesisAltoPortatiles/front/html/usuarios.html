@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Usuarios – Alto Portátiles</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/panel.css" />
+    <link rel="icon" type="image/png" href="../recursos/imagenes/logo.png" />
+</head>
+
+<body class="dashboard-body">
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="../recursos/imagenes/AltoPortatiles.png" alt="Alto Portátiles" class="brand-logo">
+            </div>
+            <div id="whoami" class="whoami" style="text-align:center; padding:6px 0; opacity:.8;"></div> <!-- Muestra el nombre abajo del sidebar -->
+            <nav class="side-nav">
+                <a class="item" href="./inicio.html" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/inicio.svg" class="icon-svg" alt=""><span>Inicio</span>
+                </a>
+
+                <a class="item" href="./gestion.html" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/gestion.svg" class="icon-svg" alt=""><span>Gestión</span>
+                </a>
+
+                <a class="item" href="./logistica.html" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/logistica.svg" class="icon-svg" alt=""><span>Logística</span>
+                </a>
+
+                <a class="item" href="./tareasAdm.html" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/tareas.svg" class="icon-svg" alt=""><span>Tareas</span>
+                </a>
+
+                <a class="item" href="./reportes.html" data-roles="Administrador">
+                    <img src="../recursos/iconos/reportes.svg" class="icon-svg" alt=""><span>Reportes</span>
+                </a>
+
+                <a class="item" href="./stock.html" data-roles="Administrador">
+                    <img src="../recursos/iconos/stock.svg" class="icon-svg" alt=""><span>Stock</span>
+                </a>
+
+                <a class="item active" href="./usuarios.html" data-roles="Administrador">
+                    <img src="../recursos/iconos/usuarios.svg" class="icon-svg" alt=""><span>Usuarios</span>
+                </a>
+            </nav>
+
+            <nav class="side-nav logout">
+                <a class="item logout-item" href="#" data-roles="Administrador,Empleado">
+                    <img src="../recursos/iconos/logout.svg" class="icon-svg" alt=""><span>Logout</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <!-- CONTENIDO -->
+        <main class="content">
+
+            <!-- BUSCADOR + TABLA -->
+            <section class="card">
+                <div class="toolbar" style="justify-content: space-between;">
+                    <div class="input-wrap w-60">
+                        <input id="txtBuscar" type="text" class="input"
+                            placeholder="Buscar (usuario, correo, rol, estado)" />
+                    </div>
+                    <button id="btnNuevo" class="btn primary">+ Nuevo</button>
+                </div>
+
+                <div class="tabla-wrap">
+                    <table class="tabla tabla-usuarios">
+                        <thead>
+                            <tr>
+                                <th>Nombre / DNI</th>
+                                <th>Usuario</th>
+                                <th>Correo</th>
+                                <th>Área</th>
+                                <th>Permisos</th>
+                                <th>Estado</th>
+                                <th style="width:150px;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyUsuarios"><!-- JS --></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- FORMULARIO -->
+            <section class="card">
+                <form id="formUsuario" class="form-grid">
+                    <input type="hidden" id="id" />
+
+                    <label>Nombre
+                        <input id="nombre" class="input" type="text" placeholder="Nombre" required />
+                    </label>
+
+                    <label>Apellido
+                        <input id="apellido" class="input" type="text" placeholder="Apellido" required />
+                    </label>
+
+                    <label>DNI
+                        <input id="dni" class="input" type="text" placeholder="DNI" pattern="[0-9]{8}" minlength="8" maxlength="8" title="Debe tener 8 dígitos numéricos" required />
+                    </label>
+
+                    <span></span>
+
+                    <label>Usuario
+                        <input id="usuario" class="input" type="text" placeholder="Nombre de usuario" required />
+                    </label>
+
+                    <label>Correo
+                        <input id="correo" class="input" type="email" placeholder="correo@dominio.com" required />
+                    </label>
+
+                    <label>Contraseña
+                        <input id="pass" class="input" type="password" placeholder="••••••" required />
+                    </label>
+
+                    <label>Repetir contraseña
+                        <input id="pass2" class="input" type="password" placeholder="••••••" required />
+                    </label>
+
+                    <label style="position: relative;">
+                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+                            Permisos 
+                            <button type="button" id="btnInfoRoles" class="action info" style="width: 20px; height: 20px; padding: 0; font-size: 11px; border-radius: 50%;" title="Ver detalle de permisos">i</button>
+                        </div>
+                        <select id="rol" class="select">
+                            <option>Owner</option>
+                            <option>Administrador</option>
+                            <option>Empleado</option>
+                        </select>
+                    </label>
+
+                    <div id="modalRolesInfo" class="modal-overlay hidden" style="z-index: 2000;">
+                        <div class="modal" style="max-width: 400px;">
+                            <div class="modal-header">
+                                <h3>Descripción de Permisos</h3>
+                            </div>
+                            <div class="modal-body" style="font-size: 14px; line-height: 1.5;">
+                                <p><strong>Owner:</strong> Acceso total a todos los módulos del sistema, incluyendo reportes financieros y gestión de usuarios.</p>
+                                <hr style="margin: 10px 0; opacity: 0.2;">
+                                <p><strong>Administrador:</strong> Acceso a gestión, logística, tareas y stock. No puede ver reportes ni administrar otros usuarios.</p>
+                                <hr style="margin: 10px 0; opacity: 0.2;">
+                                <p><strong>Empleado:</strong> Acceso restringido únicamente a los módulos de Logística y Tareas (Hoja de ruta diaria).</p>
+                                
+                                <div class="form-actions right" style="margin-top: 20px;">
+                                    <button type="button" class="btn outline" id="btnCerrarRolesInfo">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <label>Estado
+                        <select id="estado" class="select">
+                            <option>Activo</option>
+                            <option>Inactivo</option>
+                        </select>
+                    </label>
+
+                    <label>Área
+                        <select id="area" class="input">
+                            <option value="">Cargando áreas...</option>
+                        </select>
+                    </label>
+
+                    <label id="lblCambiarPass" class="hidden" style="flex-direction:row; align-items:center; gap:5px;">
+                        <input type="checkbox" id="chkCambiarPass" style="accent-color: red;" /> Cambiar contraseña
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn primary">Guardar</button>
+                        <button id="btnCancelar" type="button" class="btn outline">Cancelar</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- MODAL INFO USUARIO -->
+            <div id="modalInfoUsuario" class="modal-overlay hidden">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3>Detalle del Usuario</h3>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-vertical" style="gap:10px;">
+                            <div><strong>Nombre:</strong> <span id="infoNombre"></span></div>
+                            <div><strong>Apellido:</strong> <span id="infoApellido"></span></div>
+                            <div><strong>DNI:</strong> <span id="infoDni"></span></div>
+                            <div><strong>Usuario:</strong> <span id="infoUsuario"></span></div>
+                            <div><strong>Correo:</strong> <span id="infoCorreo"></span></div>
+                            <div><strong>Permisos:</strong> <span id="infoRol"></span></div>
+                            <div><strong>Área:</strong> <span id="infoArea"></span></div>
+                            <div><strong>Estado:</strong> <span id="infoEstado"></span></div>
+                        </div>
+                        <div class="form-actions right" style="margin-top:20px;">
+                            <button type="button" class="btn outline" id="btnCerrarInfo">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/usuarios.js"></script>
+</body>
+
+</html>
